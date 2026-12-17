@@ -5,3 +5,7 @@
 .env
 .env.*
 !.env.example
+
+# Local previews
+/dist/
+/node_modules/
