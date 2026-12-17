@@ -1,4 +1,13 @@
 (() => {
+  const reveal = () => {
+    const target = document.getElementById(location.hash.slice(1));
+    if (target?.tagName === "DETAILS") {
+      target.open = true;
+      target.scrollIntoView({ block: "start" });
+    }
+  };
+  reveal();
+  window.addEventListener("hashchange", reveal);
   const get = (id) => document.getElementById(id);
   const msg = get("msg"),
     draft = get("draft");
@@ -22,20 +31,35 @@
     get("badge").textContent = basket().length;
   };
   if (get("results")) {
-    const query = new URLSearchParams(location.search).get("q") || "";
+    const field = document.querySelector("[name=q]");
+    field.value = new URLSearchParams(location.search).get("q") || "";
     const clean = (s) =>
       s.normalize("NFKC").toLowerCase().replaceAll("黏尘", "粘尘").trim();
-    const terms = clean(query).split(/\s+/).filter(Boolean);
+
     const rows = [...document.querySelectorAll("[data-terms]")];
-    document.querySelector("[name=q]").value = query;
-    for (const row of rows) {
-      row.hidden = !terms.every((t) => clean(row.dataset.terms).includes(t));
-      if (clean(row.querySelector("b").textContent) === clean(query))
-        get("results").prepend(row);
+    function filter() {
+      const query = field.value;
+      const terms = clean(query)
+        .split(/[^\p{L}\p{N}-]+/u)
+        .filter(Boolean);
+      for (const row of rows) {
+        row.hidden =
+          (!terms.length && !row.hasAttribute("data-category")) ||
+          !terms.every((t) => clean(row.dataset.terms).includes(t));
+        if (clean(row.querySelector("b").textContent) === clean(query))
+          get("results").prepend(row);
+      }
+      const n = rows.filter((r) => !r.hidden).length;
+      get("count").textContent = n + " 个匹配";
+      document.querySelector(".none").hidden = n > 0;
     }
-    const n = rows.filter((r) => !r.hidden).length;
-    get("count").textContent = n + " 个匹配";
-    document.querySelector(".none").hidden = n > 0;
+    filter();
+    field.addEventListener("input", filter);
+    field.form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      filter();
+      history.replaceState(null, "", "?q=" + encodeURIComponent(field.value));
+    });
   }
   if (get("copy"))
     get("copy").onclick = async () => {
@@ -79,6 +103,15 @@
       }
       write(id, draft.value);
       updateBadge();
+      if (matchMedia("(prefers-reduced-motion: no-preference)").matches)
+        get("badge").animate(
+          [
+            { transform: "scale(1)" },
+            { transform: "scale(1.28)" },
+            { transform: "scale(1)" },
+          ],
+          { duration: 240 },
+        );
       save.textContent = "更新采购清单";
       const link = document.createElement("a");
       link.href = document.querySelector(".phone").href;

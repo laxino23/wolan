@@ -166,5 +166,8 @@ el("openProduct").onclick = () => {
     el("msg").textContent = "无法跨页保留参数，请先复制询价单。";
     return;
   }
-  location.href = "../../products/" + path + "/index.html";
+  location.href =
+    "../../products/" +
+    path +
+    (location.pathname.endsWith("/") ? "/" : "/index.html");
 };

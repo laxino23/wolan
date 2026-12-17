@@ -9,3 +9,4 @@
 # Local previews
 /dist/
 /node_modules/
+/dist-public/

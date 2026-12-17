@@ -1,10 +1,10 @@
 .demo {
-  --t: var(--teal);
+  --t: var(--accent);
   --edge: var(--rule);
-  --bg: #eef6f5;
+  --bg: #edf3ff;
 }
 .demo .caption {
-  color: #526b77;
+  color: #4c607c;
   font-size: 14px;
 }
 .demo .buttons {
@@ -18,14 +18,14 @@
   margin-bottom: 8px;
 }
 .demo {
-  border: 1px solid #b5d3d4;
+  border: 1px solid #ccd6e8;
   border-radius: 12px;
   overflow: hidden;
   margin: 22px 0;
 }
 .start {
-  background: #0b3d50;
-  color: white;
+  background: #ecf3ff;
+  color: #142645;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -33,13 +33,15 @@
 }
 .start p {
   margin: 5px 0;
-  color: #c5e6e8;
+  color: #4b5e7a;
 }
 .art {
   display: flex;
 }
-.art svg {
+.art img {
   width: 115px;
+  height: 80px;
+  object-fit: contain;
 }
 .inner {
   padding: 25px;
@@ -58,7 +60,7 @@
   min-width: 0;
   max-width: 100%;
   border-radius: 6px;
-  border: 1px solid #bccdd1;
+  border: 1px solid #c6d2e7;
   background: white;
   padding: 8px 12px;
 }
@@ -128,7 +130,7 @@ button[aria-pressed="true"] {
 label {
   display: block;
   font-size: 14px;
-  color: #3c5660;
+  color: #394862;
 }
 .demo input,
 .demo textarea,
@@ -147,7 +149,7 @@ label {
 textarea {
   resize: vertical;
   line-height: 1.55;
-  background: #f4f8f9;
+  background: #f8faff;
 }
 #msg {
   color: var(--t);

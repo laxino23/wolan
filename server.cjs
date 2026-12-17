@@ -6,6 +6,9 @@ const types = {
   js: "text/javascript",
   css: "text/css",
   txt: "text/plain",
+  json: "application/json",
+  jpg: "image/jpeg",
+  xml: "application/xml",
 };
 const server = http.createServer((req, res) => {
   if (!["GET", "HEAD"].includes(req.method)) {
@@ -23,7 +26,8 @@ const server = http.createServer((req, res) => {
   const exists = files.has(key);
   res.writeHead(exists ? 200 : 404, {
     "Content-Type":
-      (types[key.split(".").pop()] || "text/html") + "; charset=utf-8",
+      (types[key.split(".").pop()] || "text/html") +
+      (key.endsWith(".jpg") ? "" : "; charset=utf-8"),
     "Cache-Control": "no-store",
     "X-Robots-Tag": "noindex, nofollow",
   });
