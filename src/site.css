@@ -47,7 +47,6 @@ header {
   border-bottom: 1px solid var(--rule);
 }
 nav,
-.logo,
 .phone,
 nav div,
 .bar,
@@ -63,19 +62,20 @@ nav {
   height: 74px;
   gap: 68px;
 }
-.logo {
-  gap: 9px;
-  color: #10234a;
-  font-size: 21px;
-  font-weight: 750;
+nav .logo {
+  font:
+    800 22px/1.65 -apple-system,
+    BlinkMacSystemFont,
+    "Segoe UI",
+    "PingFang SC",
+    "Microsoft YaHei",
+    sans-serif;
+  letter-spacing: 0.12em;
+  color: #17202a;
   white-space: nowrap;
 }
-.logo b {
-  font: 900 25px/1 Arial;
-  letter-spacing: 0.3px;
-}
-.logo svg {
-  width: 38px;
+.logo span {
+  color: #0b6e6e;
 }
 nav div {
   gap: 36px;
@@ -457,9 +457,6 @@ footer a {
   .plan {
     width: 42%;
   }
-  .logo b {
-    font-size: 22px;
-  }
 }
 @media (max-width: 760px) {
   .wrap {
@@ -470,16 +467,6 @@ footer a {
     padding: 14px 0 0;
     flex-wrap: wrap;
     gap: 0;
-  }
-  .logo {
-    font-size: 16px;
-    gap: 5px;
-  }
-  .logo b {
-    font-size: 18px;
-  }
-  .logo svg {
-    width: 26px;
   }
   nav div {
     order: 3;
@@ -646,9 +633,6 @@ footer a {
   .search input::placeholder {
     font-size: 12px;
   }
-  .logo b {
-    font-size: 16px;
-  }
   .phone {
     font-size: 14px;
   }
@@ -715,9 +699,6 @@ main {
   .phone {
     font-size: 16px;
   }
-  .logo {
-    font-size: 18px;
-  }
 }
 .product-photo {
   object-fit: contain;
@@ -761,6 +742,53 @@ main {
 }
 .library-head form {
   flex: 1;
+}
+.catalog-groups {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 32px 36px;
+}
+.catalog-groups h2 a {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 8px 18px;
+  border-radius: 8px;
+  background: #f3f7fd;
+  font-size: 21px;
+}
+.catalog-groups img {
+  width: 90px;
+}
+.catalog-groups svg {
+  width: 20px;
+  margin-left: auto;
+  color: var(--accent);
+}
+.catalog-groups ul {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 16px;
+  margin: 6px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.catalog-groups li {
+  border-bottom: 1px solid var(--rule);
+}
+.catalog-groups li a {
+  display: block;
+  padding: 11px 4px;
+}
+@media (max-width: 940px) {
+  .catalog-groups {
+    grid-template-columns: 1fr;
+    gap: 24px;
+  }
+  .catalog-groups ul {
+    font-size: 15px;
+    column-gap: 10px;
+  }
 }
 .library .row {
   justify-content: flex-start;
@@ -937,6 +965,6 @@ main {
   }
 }
 
-nav [aria-current="page"] {
+nav [aria-current="page"]:not(.logo) {
   color: var(--accent);
 }

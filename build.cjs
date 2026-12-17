@@ -10,6 +10,11 @@ function build(origin = "") {
   const files = new Map();
   for (const page of pages)
     files.set(page[1] + "index.html", render(page, origin));
+  const catalog = origin ? "/products/" : "../products/index.html";
+  files.set(
+    "/catalog/index.html",
+    `<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="robots" content="noindex"><meta http-equiv="refresh" content="0;url=${catalog}"><title>产品目录｜沃澜</title><a href="${catalog}">产品目录</a></html>`,
+  );
   for (const file of ["site.css", "site.js", "picker.css", "picker.js"])
     files.set(
       "/" + file,

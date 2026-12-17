@@ -2,7 +2,7 @@ const assert = require("node:assert/strict");
 const { once } = require("node:events");
 const server = require("./server.cjs");
 const build = require("./build.cjs");
-const { pages } = require("./src/templates.cjs");
+const { pages, cats } = require("./src/templates.cjs");
 const catalog = require("./src/catalog.json");
 async function test() {
   const files = build();
@@ -11,7 +11,20 @@ async function test() {
   assert.equal(products.length, 64);
   assert.equal(new Set(products.map((p) => p.id)).size, 64);
   assert.equal(new Set(products.map((p) => p.q)).size, 64);
-  assert.equal(new Set(pages.map((p) => p[1])).size, 95);
+  const directory = files.get("/products/index.html");
+  assert.ok(directory?.includes("<h1>产品目录</h1>"));
+  assert.ok(files.get("/index.html").includes('id="catalog"'));
+  assert.ok(
+    files.get("/catalog/index.html").includes('href="../products/index.html"'),
+  );
+  for (const category of cats) {
+    for (const entry of [category, ...category.items])
+      assert.ok(
+        directory.includes('href="..' + entry.path + 'index.html"'),
+        entry.path,
+      );
+  }
+  assert.equal(new Set(pages.map((p) => p[1])).size, 96);
   assert.equal(pages.filter((p) => p[5]?.["@type"] === "FAQPage").length, 8);
   assert.equal(pages.filter((p) => p[5]?.["@type"] === "Article").length, 8);
   assert.equal(
@@ -23,11 +36,12 @@ async function test() {
   const topics = JSON.parse(published.get("/knowledge.json")).topics;
   assert.equal(topics.length, 8);
   assert.equal(JSON.parse(published.get("/products.json")).products.length, 64);
-  assert.equal(published.get("/sitemap.xml").match(/<loc>/g).length, 93);
+  assert.equal(published.get("/sitemap.xml").match(/<loc>/g).length, 94);
   assert.ok(!files.has("/sitemap.xml"));
   assert.ok(!published.get("/sitemap.xml").includes("/inquiry/"));
   for (const [, path] of pages) {
     const html = published.get(path + "index.html");
+    assert.ok(html.includes('href="/products/">产品目录</a>'), path);
     if (!["/search/", "/inquiry/"].includes(path)) {
       assert.ok(
         html.includes('<link rel="canonical" href="' + origin + path + '">'),
@@ -65,6 +79,12 @@ async function test() {
       assert.match(html, /noindex,nofollow/);
       assert.equal(html.match(/<h1>/g)?.length, 1, path);
       assert.ok(!html.includes("pages.dev"));
+      assert.match(html, /<a class="logo"[^>]*>VORLAN <span>沃澜<\/span><\/a>/);
+      const link = html.match(/href="([^"]+)">产品目录<\/a>/);
+      assert.equal(
+        new URL(link[1], url + path).href,
+        url + "/products/index.html",
+      );
       const product = products.find((p) => p.slug === slug);
       if (product) {
         for (const value of [product.name, product.id])
@@ -120,7 +140,7 @@ async function test() {
       405,
     );
     console.log(
-      "Passed: 95 pages, static product text, internal links, redirects and preview boundaries.",
+      `Passed: ${pages.length} pages, catalog navigation, branding, static product text, internal links, redirects and preview boundaries.`,
     );
   } finally {
     server.close();

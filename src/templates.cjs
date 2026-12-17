@@ -11,8 +11,7 @@ const cats = require("./catalog.json").map((c, i) => ({
     path: "/products/" + c.slug + "/" + p.slug + "/",
   })),
 }));
-const logo =
-  '<a class="logo" href="#home"><svg viewBox="0 0 40 33" aria-hidden="true"><path fill="#184bd2" d="M0 1h10l10 19L30 1h10L23 32h-6Z"/><path fill="#ff963d" d="M14 1h12l-6 12Z"/></svg><b>VORLAN</b>沃澜</a>';
+const logo = '<a class="logo" href="#home">VORLAN <span>沃澜</span></a>';
 const pickerLink = '<a href="#picker" class="chooser">按场景比较地垫 ›</a>';
 const picker =
   () => `<div class="wrap">${crumb("按场景选地垫")}<h1>地垫选型</h1><div class="demo"><div class="start"><div><h3>这块垫子铺在哪里？</h3><p>选一个场景，看看需要核对什么。</p></div><div class="art">${photo(cats[1])}${photo(cats[2])}</div></div>
@@ -43,7 +42,17 @@ const home = () => `<section class="hero"><div class="wrap">
 <div class="intro"><h1>工业品与办公后勤采购</h1>
 ${search()}<div class="try"><span>试试</span>${["流水线", "洁净室", "财务凭证", "物业"].map((k) => '<a href="#search?q=' + k + '">' + k + "</a>").join("")}</div></div>
 <img class="plan" alt="潜水泵、装订机和金属垫片的 AI 生成示意图" src="@images/hero.jpg" width="1080" height="720" fetchpriority="high"></div></section>
-<div class="wrap"><section class="block" id="catalog">${title("产品目录", '<a class="link" href="#picker">按场景选地垫 ›</a>')}${grid()}</section></div>`;
+<div class="wrap"><section class="block" id="catalog">${title("产品目录", '<a class="link" href="#catalog">查看全部产品 ›</a>')}${grid()}</section></div>`;
+const catalog = () =>
+  `<div class="wrap library">${crumb("产品目录")}
+  <div class="library-head"><h1>产品目录</h1>${search()}</div>
+  <div class="catalog-groups">${cats
+    .map(
+      (c) =>
+        `<section><h2><a href="#${c.slug}">${photo(c)}${esc(c.name)}${arrow}</a></h2>
+    <ul>${c.items.map((p) => `<li><a href="#${p.slug}">${esc(p.name)}</a></li>`).join("")}</ul></section>`,
+    )
+    .join("")}</div></div>`;
 const category = (c) =>
   `<div class="wrap">${crumb(c.name)}<section class="lead"><div><h1>${c.name}</h1>${related(c)}</div>${photo(c)}</section><div class="panel"><div class="rows">${c.items.map((p) => row(p)).join("")}</div></div></div>`;
 function detail(p) {
@@ -136,6 +145,13 @@ const pages = [
     "工业品与办公后勤采购",
     "按场景或品名查找工业品、车间用品与办公后勤用品。",
     home,
+  ],
+  [
+    "catalog",
+    "/products/",
+    "产品目录",
+    "按品类浏览全部产品，查看规格与询价要点。",
+    catalog,
   ],
   ...cats.map((c) => [c.slug, c.path, c.name, c.hint, () => category(c)]),
   ...all.map((p) => [
@@ -243,13 +259,13 @@ ${isPicker ? '<script defer src="' + root + 'picker.js"></script>' : ""}</head>
     )
     .replaceAll('src="@images/', 'src="' + root + "images/")
     .replace(/(href|action)="#([a-z0-9-]+)([^"]*)"/g, (_, attr, slug, tail) => {
-      const target = slug === "catalog" ? "/" : routes.get(slug);
+      const target = routes.get(slug);
       if (!target) throw Error("Missing route " + slug);
       return (
         attr +
         '="' +
         (origin ? target : root + target.slice(1) + "index.html") +
-        (slug === "catalog" ? "#catalog" : tail) +
+        tail +
         '"'
       );
     });
